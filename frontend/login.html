@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merco 0</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            width: 300px;
+            text-align: center;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        #mensagem {
+            margin-top: 10px;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h2>Login</h2>
+
+            <form id="loginForm">
+                <input type="text" id="usuario" placeholder="Usuário" required>
+                <input type="password" id="senha" placeholder="Senha" required>
+
+                <button type="submit">Entrar</button>
+            </form>
+
+            <p id="mensagem"></p>
+        </div>
+    </div>
+
+    <script>
+
+        const form = document.getElementById('loginForm');
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            const usuario = document.getElementById('usuario').value;
+            const senha = document.getElementById('senha').value;
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ usuario, senha })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+
+                        // 💾 SALVA TOKEN
+                        localStorage.setItem('token', data.token);
+
+                        // 🔁 REDIRECIONA
+                        window.location.href = '/home.html';
+
+                    } else {
+                        document.getElementById('mensagem').innerText = data.message;
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    document.getElementById('mensagem').innerText = 'Erro ao conectar com o servidor';
+                });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

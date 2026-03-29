@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f4f6f9;
+        }
+
+        header {
+            background: #4facfe;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 10px;
+            background: red;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>Dashboard</h2>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h3>Bem-vindo!</h3>
+            <p>Você está logado no sistema 🎉</p>
+
+            <button onclick="logout()">Sair</button>
+        </div>
+    </div>
+
+    <script>
+
+        const token = localStorage.getItem('token');
+
+        if (!token) {
+            window.location.href = '/login.html';
+        } else {
+            fetch('/api/me', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error('Não autorizado');
+                    }
+                    return res.json();
+                })
+                .then(data => {
+                    console.log('Usuário autenticado:', data);
+
+                    const titulo = document.querySelector('.card h3');
+                    titulo.innerText = `Bem-vindo, ${data.user.usuario}!`;
+                })
+                .catch(error => {
+                    console.error(error);
+                    localStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                });
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login.html';
+        }
+
+    </script>
+
+</body>
+
+</html>
